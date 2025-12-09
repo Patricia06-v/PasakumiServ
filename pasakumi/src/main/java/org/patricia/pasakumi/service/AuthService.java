@@ -18,17 +18,14 @@ public class AuthService {
     private UserRepository userRepository;
 
     public AuthResponse register(RegisterRequest request) {
-        // Check if username already exists
         if (userRepository.existsByUsername(request.getUsername())) {
             return new AuthResponse("Username already exists");
         }
 
-        // Check if email already exists
         if (userRepository.existsByEmail(request.getEmail())) {
             return new AuthResponse("Email already exists");
         }
 
-        // Create new user
         User user = new User();
         user.setUsername(request.getUsername());
         user.setEmail(request.getEmail());
@@ -36,14 +33,12 @@ public class AuthService {
 
         userRepository.save(user);
 
-        // Generate token (simplified - in production use JWT)
         String token = UUID.randomUUID().toString();
 
         return new AuthResponse(token, user.getUsername(), user.getEmail());
     }
 
     public AuthResponse login(LoginRequest request) {
-        // Find user by username
         Optional<User> userOptional = userRepository.findByUsername(request.getUsername());
 
         if (userOptional.isEmpty()) {
@@ -52,12 +47,10 @@ public class AuthService {
 
         User user = userOptional.get();
 
-        // Verify password
         if (!user.getPassword().equals(request.getPassword())) {
             return new AuthResponse("Invalid username or password");
         }
 
-        // Generate token (simplified - in production use JWT)
         String token = UUID.randomUUID().toString();
 
         return new AuthResponse(token, user.getUsername(), user.getEmail());
